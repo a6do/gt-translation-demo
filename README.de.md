@@ -7,7 +7,7 @@ Diese README ist Gegenstand der Demo. Zehn Agenten übersetzen sie gleichzeitig 
 Sprachen, und ein elfter Agent überprüft eine dieser Übersetzungen nach Abschluss. Wenn Sie eine übersetzte Kopie dieser
 Datei lesen, hat ein Agent, der nach einem berühmten Schauspieler benannt ist, sie geschrieben.
 
-## What the demo proves
+## Was die Demo beweist
 
 Zwei Dinge, in einem einzigen Durchlauf.
 
@@ -26,7 +26,7 @@ Viele Agenten parallel auszuführen ist nicht schwierig. Einen Agent zuverlässi
 einen anderen zu warten, über separate Prozesse hinweg, die jeweils alles vergessen, wenn sie
 neu gestartet werden, ist der Ort, an dem die meisten Multi-Agent-Systeme zusammenbrechen.
 
-## The cast
+## Die Besetzung
 
 Jeder Worker ist ein Polecat: ein Gas Town Agent mit einer persistenten Identität und einer
 kurzlebigen Session. Jeder Polecat ist nach einem bekannten Schauspieler aus seiner
@@ -54,27 +54,27 @@ das die Quelle ist. Deutsch ist anstelle von Indonesisch enthalten, damit der
 Überprüfungsschritt in einer Sprache landet, die die meisten Demo-Zuschauer selbst
 überprüfen können.
 
-## How it works
+## Wie es funktioniert
 
-Die Arbeit wird als Beads nachverfolgt, die Ausgabedatensätze, die Gas Town als seine Kontrollflugbahn verwendet.
+Die Arbeit wird als Beads nachverfolgt, den Vorgangsdatensätzen, die Gas Town als Kontrollebene verwendet.
 Elf Beads werden erstellt: zehn Übersetzungen und eine Überprüfung. Die Überprüfungs-Bead
 deklariert eine „blocked-by"-Abhängigkeit von der deutschen Bead.
 
 Der Dispatch-Scheduler wird im aufgeschobenen Modus mit einem Concurrency-Cap von zehn ausgeführt. In
-diesem Modus filtert er ausstehende Arbeiten durch eine Bereitschaftsprüfung, bevor er entsendert,
+diesem Modus filtert er ausstehende Arbeiten durch eine Bereitschaftsprüfung, bevor er sie entsendet,
 sodass eine Bead mit einem ungelösten Blocker niemals an einen Worker übergeben wird. Die Überprüfungs-Bead
 sitzt in der Warteschlange, sichtbar blockiert, während die zehn Übersetzer laufen.
 
 Wenn die deutsche Übersetzung mergt, schließt ihre Bead. Die Überprüfungs-Bead wird
-bei der nächsten Entsendungspass bereit und `polecat-reviewer` wird erzeugt, um sie aufzugreifen.
+beim nächsten Entsendungsdurchlauf bereit, und `polecat-reviewer` wird erzeugt, um sie aufzugreifen.
 
-Jeder Polecat nimmt unter seiner eigenen Identität zu, damit die Git-Historie aufzeichnet, welcher
+Jeder Polecat committet unter seiner eigenen Identität, damit die Git-Historie aufzeichnet, welcher
 Agent welche Datei produziert hat.
 
-## Running it
+## Ausführung
 
-Die Demo wird auf einem kleinen Linux-Host mit Gas Town, Beads, Dolt, tmux und dem
-Claude Code CLI bereits installiert ausgeführt.
+Die Demo läuft auf einem kleinen Linux-Host, auf dem Gas Town, Beads, Dolt, tmux und die
+Claude Code CLI bereits installiert sind.
 
 ```bash
 demo/configure-demo.sh    # rig, polecat names, scheduler
@@ -89,7 +89,7 @@ Läufen.
 
 Ein kompletter Durchlauf dauert etwa sechs bis zehn Minuten.
 
-## Repository contents
+## Repository-Inhalt
 
 | Pfad | Zweck |
 |------|---------|
@@ -98,6 +98,8 @@ Ein kompletter Durchlauf dauert etwa sechs bis zehn Minuten.
 | `demo/languages.txt` | Sprache, Output-Dateiname und Polecat für jede Aufgabe. |
 | `demo/configure-demo.sh` | Rig-Setup, Namenspool, Runtime-Alias, Scheduler-Konfiguration. |
 | `demo/create-beads.sh` | Erstellt die elf Beads und verdrahtet die Abhängigkeit. |
-| `demo/run-demo.sh` | Entsendert die zehn Übersetzer. |
-| `demo/run-reviewer.sh` | Entsendert die Überprüfungsaufgabe, sobald Deutsch gelandet ist. |
+| `demo/run-demo.sh` | Entsendet die zehn Übersetzer. |
+| `demo/run-reviewer.sh` | Entsendet die Überprüfungsaufgabe, sobald Deutsch gelandet ist. |
 | `demo/RUNBOOK.md` | Operatorhandbuch für den Live-Betrieb. |
+
+Reviewed by: polecat-reviewer

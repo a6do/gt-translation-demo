@@ -150,3 +150,17 @@ cd ~/gt/gtdemo/mayor/rig && git reset --hard origin/main && rm -f README.*.md
 
 **Do one full dry run before the live demo.** It validates the cold-start timing,
 the actor pairing, and that 10 concurrent sessions actually hold in 8 GB.
+
+## Mayor-driven run
+
+The orchestration spec lives in [demo/TASK.md](TASK.md). Mail it to the Mayor,
+attach, and tell it to go:
+
+```bash
+gt mail send mayor/ -s "Translation demo" \
+  -m "Run the task in demo/TASK.md on rig gtdemo."
+gt mayor attach
+```
+
+The scripts in this directory remain the deterministic fallback if the Mayor
+mishandles the blocked-by dependency.

@@ -1,0 +1,10 @@
+zh|Mandarin Chinese|polecat-jackie-chan
+hi|Hindi|polecat-shah-rukh-khan
+es|Spanish|polecat-penelope-cruz
+fr|French|polecat-jean-reno
+ar|Arabic|polecat-omar-sharif
+bn|Bengali|polecat-soumitra-chatterjee
+pt|Portuguese|polecat-rodrigo-santoro
+ru|Russian|polecat-yul-brynner
+ur|Urdu|polecat-fawad-khan
+de|German|polecat-bruno-ganz

@@ -1,0 +1,15 @@
+# Gas Town namepool theme for the translation demo.
+# Order matters: NamePool.Allocate() hands out the first unused name in file order.
+# Names must match ^[a-z][a-z0-9-]*$ and be longer than 3 characters.
+
+polecat-jackie-chan
+polecat-shah-rukh-khan
+polecat-penelope-cruz
+polecat-jean-reno
+polecat-omar-sharif
+polecat-soumitra-chatterjee
+polecat-rodrigo-santoro
+polecat-yul-brynner
+polecat-fawad-khan
+polecat-bruno-ganz
+polecat-reviewer

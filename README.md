@@ -1,105 +1,103 @@
-# wordcount
+# Gas Town Translation Demo
 
-Word frequency analysis for plain text and markdown, with no dependencies
-outside the Python standard library.
+A live demonstration of [Gas Town](https://github.com/gastownhall/gastown), a
+multi-agent orchestration system, run as a translation workload.
 
-`wordcount` reads one or more files, tokenizes them, and reports the words that
-appear most often. It understands markdown well enough to ignore fenced code
-blocks and inline code spans, so prose statistics are not skewed by variable
-names and shell commands.
+This README is the subject of the demo. Ten agents translate it into ten
+languages at the same time, and an eleventh agent reviews one of those
+translations once it is finished. If you are reading a translated copy of this
+file, an agent named after a famous actor wrote it.
 
-## Installation
+## What the demo proves
 
-Install from the project directory with `uv`:
+Two things, in a single run.
 
-```bash
-uv pip install .
-```
+**Parallel fan-out.** Ten workers are dispatched at once, each with its own git
+worktree, its own branch, and its own isolated session. They do not coordinate
+with each other. Their results are collected through a merge queue that
+serializes the pushes without serializing the work.
 
-Or run it directly without installing:
+**Dependent tasks.** The eleventh task cannot begin until a specific earlier
+task has finished. It is not scheduled by a timer or by a human watching for
+the right moment. The dependency is declared up front, and the scheduler holds
+the task back until the blocker closes on its own.
 
-```bash
-uv run wordcount README.md
-```
+The second point is the harder one, and it is the reason the demo exists.
+Running many agents in parallel is not difficult. Making one agent reliably wait
+for another, across separate processes that each forget everything when they
+restart, is where most multi-agent systems fall apart.
 
-## Usage
+## The cast
 
-Analyze a single file:
+Each worker is a polecat: a Gas Town agent with a persistent identity and an
+ephemeral session. Every polecat is named after a well known actor from its
+target language.
 
-```bash
-wordcount README.md
-```
+| Language | Output file | Polecat |
+|----------|-------------|---------|
+| Mandarin Chinese | `README.zh.md` | `polecat-jackie-chan` |
+| Hindi | `README.hi.md` | `polecat-shah-rukh-khan` |
+| Spanish | `README.es.md` | `polecat-penelope-cruz` |
+| French | `README.fr.md` | `polecat-jean-reno` |
+| Arabic | `README.ar.md` | `polecat-omar-sharif` |
+| Bengali | `README.bn.md` | `polecat-soumitra-chatterjee` |
+| Portuguese | `README.pt.md` | `polecat-rodrigo-santoro` |
+| Russian | `README.ru.md` | `polecat-yul-brynner` |
+| Urdu | `README.ur.md` | `polecat-fawad-khan` |
+| German | `README.de.md` | `polecat-bruno-ganz` |
 
-Analyze several files at once. Their contents are concatenated before counting,
-so the result describes the collection as a whole:
+The eleventh polecat is `polecat-reviewer`. It waits for `polecat-bruno-ganz` to
+finish, then checks the German translation against this original, corrects
+anything wrong, and signs the file.
 
-```bash
-wordcount docs/*.md
-```
-
-Read from standard input when no paths are given:
-
-```bash
-cat article.txt | wordcount
-```
-
-## Options
-
-| Flag | Description |
-|------|-------------|
-| `-n`, `--top N` | Show the N most frequent words. Defaults to 20. |
-| `-m`, `--markdown` | Strip fenced and inline code before counting. |
-| `-s`, `--stopwords` | Exclude common English words such as "the" and "and". |
-| `--json` | Emit machine-readable JSON instead of a table. |
-
-## Examples
-
-Find the ten most meaningful words in a markdown document, ignoring both code
-and common filler words:
-
-```bash
-wordcount --markdown --stopwords --top 10 README.md
-```
-
-Produce JSON for further processing:
-
-```bash
-wordcount --json --top 5 README.md
-```
-
-The JSON output reports the total token count, the number of distinct words,
-and the ranked list:
-
-```json
-{
-  "total": 412,
-  "unique": 188,
-  "top": [["wordcount", 14], ["words", 9]]
-}
-```
+The languages are the ten most widely spoken in the world, excluding English,
+which is the source. German is included in place of Indonesian so that the
+review step lands on a language most demo audiences can spot-check themselves.
 
 ## How it works
 
-Tokenization is deliberately simple. Text is lowercased and split on a pattern
-that keeps letters, digits, and apostrophes, so contractions such as "doesn't"
-survive as a single token. Everything else is treated as a separator.
+Work is tracked as beads, the issue records Gas Town uses as its control plane.
+Eleven beads are created: ten translations and one review. The review bead
+declares a blocked-by dependency on the German bead.
 
-When `--markdown` is set, fenced code blocks are removed first, followed by
-inline code spans. This happens before tokenization, so identifiers inside code
-never reach the counter.
+The dispatch scheduler runs in deferred mode with a concurrency cap of ten. In
+this mode it filters pending work through a readiness check before dispatching,
+so a bead with an unresolved blocker is never handed to a worker. The review
+bead sits in the queue, visibly blocked, while the ten translators run.
 
-The stopword list is intentionally short. It covers articles, common
-prepositions, and auxiliary verbs, and nothing more. A longer list would make
-the tool opinionated about which words matter, which is a decision better left
-to whoever is reading the output.
+When the German translation merges, its bead closes. The review bead becomes
+ready on the next dispatch pass, and `polecat-reviewer` spawns to pick it up.
 
-## Limitations
+Each polecat commits under its own identity, so the git history records which
+agent produced which file.
 
-The tokenizer is built for English and other Latin-script languages. Text
-without whitespace word boundaries, such as Chinese or Japanese, will not
-tokenize meaningfully. Words are counted as literal strings, so "run" and
-"running" are distinct entries; there is no stemming or lemmatization.
+## Running it
 
-## License
+The demo runs on a small Linux host with Gas Town, Beads, Dolt, tmux, and the
+Claude Code CLI already installed.
 
-MIT
+```bash
+demo/configure-demo.sh    # rig, polecat names, scheduler
+demo/create-beads.sh      # eleven beads and the dependency
+demo/run-demo.sh          # dispatch the ten translators
+demo/run-reviewer.sh      # dispatch the dependent review task
+```
+
+See [demo/RUNBOOK.md](demo/RUNBOOK.md) for the full operator guide, including
+pre-flight checks, memory sizing, verification steps, and how to reset between
+runs.
+
+A complete run takes roughly six to ten minutes.
+
+## Repository contents
+
+| Path | Purpose |
+|------|---------|
+| `README.md` | This file. The translation source. |
+| `demo/actors.txt` | Polecat name pool, in allocation order. |
+| `demo/languages.txt` | Language, output filename, and polecat for each task. |
+| `demo/configure-demo.sh` | Rig setup, name pool, runtime alias, scheduler config. |
+| `demo/create-beads.sh` | Creates the eleven beads and wires the dependency. |
+| `demo/run-demo.sh` | Dispatches the ten translators. |
+| `demo/run-reviewer.sh` | Dispatches the review task once German has landed. |
+| `demo/RUNBOOK.md` | Operator guide for the live run. |
